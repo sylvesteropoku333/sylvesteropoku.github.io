@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<title>Mr Sly.</title>
+<rect width="64" height="64" rx="14" fill="#103f39"/>
+<path fill="#faf9f3" d="M42 13v12h-4C36 18 32 15 26 15c-5 0-8 2-8 6 0 9 26 6 26 21 0 9-8 14-18 14-6 0-12-2-16-4V39h4c2 8 7 12 13 12 5 0 9-3 9-7 0-9-26-6-26-21C10 14 18 9 27 9c6 0 11 2 15 4Z"/>
+<circle cx="52" cy="50" r="5.5" fill="#ffb170"/>
+</svg>
