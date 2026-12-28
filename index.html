@@ -40,8 +40,44 @@ nav{flex-wrap:wrap;row-gap:6px}.brand{white-space:nowrap}#intro a{display:inline
 #lab #play{background:#ffbf79;color:#143732;width:75px}
 #lab #value{color:#ffbf79}
 @media(max-width:780px){#lab .panel{grid-template-columns:100%}#lab .screen{padding:13px}#lab canvas{height:290px}#lab .read{font-size:13px}}
-</style>
-<header id="top"><a class="brand" href="#top" aria-label="Mr Sly — back to top">Mr Sly<span>.</span></a><nav><a href="#research">Research</a><a href="#lab">Simulation</a><a href="#projects">Projects</a><a href="#teaching">Teaching</a><a href="#education">Education</a><a href="#connect">Connect</a></nav></header>
+
+#theme{border:1px solid #73998d;border-radius:30px;padding:8px 14px;background:transparent;color:inherit;font-size:14px;margin:0}
+#theme:hover{border-color:currentColor}
+@media screen{
+html[data-mode=dark]{color-scheme:dark;background:#0d201f}
+[data-mode=dark] body{background:#0d201f;color:#edf4ed}
+[data-mode=dark] a,[data-mode=dark] #lab output{color:#92ebd2}
+[data-mode=dark] small,[data-mode=dark] .brand span,[data-mode=dark] .contact a{color:#ffbf86}
+[data-mode=dark] .brand{color:#fffaf1}
+[data-mode=dark] #education span{color:#b6cec6}
+[data-mode=dark] .cv{background:#a2ecd9;color:#103f39}
+[data-mode=dark] :is(header,section,article){border-color:#385b54}
+[data-mode=dark] #lab .screen,[data-mode=dark] .contact{border:1px solid #538578}
+}
+@media(max-width:950px){header{display:grid;grid-template-columns:1fr auto;gap:12px}nav{grid-row:2;grid-column:1/-1;justify-content:flex-start}#theme{grid-row:1;grid-column:2}}
+</style><script>
+function setMode(mode){
+ document.documentElement.dataset.mode=mode;
+ const button=document.getElementById('theme');
+ if(button) button.textContent=mode==='dark'?'☀ Light mode':'☾ Dark mode';
+}
+const preference=matchMedia('(prefers-color-scheme: dark)');
+function preferredMode(){
+ try{const saved=localStorage.getItem('sly-mode');if(['light','dark'].includes(saved))return saved}catch{}
+ return preference.matches?'dark':'light'
+}
+setMode(preferredMode());
+preference.addEventListener('change',()=>setMode(preferredMode()));
+</script>
+<header id="top"><a class="brand" href="#top" aria-label="Mr Sly — back to top">Mr Sly<span>.</span></a><nav><a href="#research">Research</a><a href="#lab">Simulation</a><a href="#projects">Projects</a><a href="#teaching">Teaching</a><a href="#education">Education</a><a href="#connect">Connect</a></nav><button id="theme" type="button">Dark mode</button></header>
+<script>
+setMode(preferredMode());
+document.getElementById('theme').onclick=()=>{
+ const mode=document.documentElement.dataset.mode==='dark'?'light':'dark';
+ setMode(mode);
+ try{localStorage.setItem('sly-mode',mode)}catch{}
+};
+</script>
 <main>
 <section id="intro"><div><small>Applied mathematics · Sunyani, Ghana</small>
 <h1>Sylvester<br> Ofori Opoku</h1>
