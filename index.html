@@ -58,6 +58,7 @@ html[data-mode=dark]{color-scheme:dark;background:#0d201f}
 [data-mode=dark] #lab .screen,[data-mode=dark] .contact{border:1px solid #538578}
 }
 @media(max-width:950px){header{display:grid;grid-template-columns:1fr auto;gap:12px}nav{grid-row:2;grid-column:1/-1;justify-content:flex-start}#theme{grid-row:1;grid-column:2}}
+.experiment{border-top:1px solid #779b8b;margin-top:34px;padding-top:36px}.experiment svg{display:block;width:100%;max-width:520px;margin:auto}.experiment .screen{font-size:16px;text-align:center;font-weight:600}.experiment select{width:100%;padding:9px;margin:6px 0 18px;font:inherit;background:transparent;color:inherit;border:1px solid #679789;border-radius:6px}#lab .experiment button{background:#106355;color:white;border:0;border-radius:5px;cursor:pointer}.experiment summary{cursor:pointer;font-weight:bold}.labs{justify-content:flex-start;margin-bottom:28px;font-weight:bold;font-size:15px}.experiment svg text{font-weight:400}#lab .experiment .screen{padding:14px 6px} @media(max-width:500px){.experiment svg text{font-size:16px}}
 </style><script>
 function setMode(mode){
  document.documentElement.dataset.mode=mode;
@@ -72,7 +73,7 @@ function preferredMode(){
 setMode(preferredMode());
 preference.addEventListener('change',()=>setMode(preferredMode()));
 </script>
-<header id="top"><a class="brand" href="#top" aria-label="Mr Sly — back to top">Mr Sly<span>.</span></a><nav><a href="#research">Research</a><a href="#lab">Simulation</a><a href="#projects">Projects</a><a href="#teaching">Teaching</a><a href="#education">Education</a><a href="#connect">Connect</a></nav><button id="theme" type="button">Dark mode</button></header>
+<header id="top"><a class="brand" href="#top" aria-label="Mr Sly — back to top">Mr Sly<span>.</span></a><nav><a href="#research">Research</a><a href="#lab">Simulations</a><a href="#projects">Projects</a><a href="#teaching">Teaching</a><a href="#education">Education</a><a href="#connect">Connect</a></nav><button id="theme" type="button">Dark mode</button></header>
 <script>
 setMode(preferredMode());
 document.getElementById('theme').onclick=()=>{
@@ -91,7 +92,7 @@ document.getElementById('theme').onclick=()=>{
 <p>My MPhil research at the University of Energy and Natural Resources (UENR) examines anthrax transmission across humans, animals and the environment. I use delay differential equations to study when a steady state remains stable and when oscillations can emerge.</p>
 <p><b>Thesis</b> · <i>Modelling the Transmission Dynamics of Anthrax in a Multi-Host System with Multiple Time Delays</i></p><aside><b>MPhil supervisors</b><br>Prof. Dominic Otoo · Principal supervisor<br>Prof. Eric Okyere · Co-supervisor</aside></section>
 <section id="lab" aria-label="Interactive oscillator">
-<small>Interactive mathematics</small>
+<nav class="labs"><a href="#lab">01 Oscillator</a><a href="#planning">02 Optimisation</a><a href="#sampling">03 Monte Carlo</a></nav><small>01 / Damped oscillations</small>
 <h2>How quickly does a spring settle?</h2>
 <p>Pull a mass one metre from equilibrium and release it from rest. Adjust the sliders to see when it stops oscillating. The curve shows the exact solution of <i>m x″ + c x′ + k x = 0</i>.</p>
 <div class="panel">
@@ -108,6 +109,78 @@ document.getElementById('theme').onclick=()=>{
 </div></div>
 <p id="meaning" aria-live="polite"></p>
 <a href="https://github.com/sylvesteropoku333/Mathematical-Modelling-and-Scientific-Computing/tree/main/Damped_Oscillator/Damped_Oscillator">Compare Euler, midpoint and RK4 in Python ↗</a>
+<div id="planning" class="experiment">
+<small>02 / Constrained optimisation</small>
+<h2>How should two products share capacity?</h2>
+<p>Choose a capacity limit and adjust the return on product A. The gold dot maximises profit inside the shaded region. Quantities can be fractional.</p>
+<div class="panel"><div>
+<label for="capacity">Capacity <output id="capval"></output></label>
+<input id="capacity" type="range" min="4" max="16" step=".5" value="8">
+<label for="price">Return on A <output id="priceval"></output></label>
+<input id="price" type="range" min="6" max="16" step=".5" value="12">
+<p id="formula"></p><p>Subject to <i>x + y ≤ C</i> and <i>x, y ≥ 0</i>.</p>
+<button id="restore">Reset model</button></div>
+<div class="screen"><div id="allocation" aria-live="polite"></div>
+<svg viewBox="0 0 400 295" role="img" aria-label="Feasible region and profit contours for products A and B" id="region"></svg></div></div>
+<p id="explain"></p></div>
+<div id="sampling" class="experiment">
+<small>03 / Monte Carlo simulation</small>
+<h2>What if capacity changes each day?</h2>
+<p>Keep the return on A from the model above. Now draw capacity uniformly between 4 and 12 and optimise production after each draw. Compare the running mean with the exact expected profit.</p>
+<div class="panel"><div>
+<label for="runs">Draws</label><select id="runs"><option>100</option><option selected>1000</option><option>10000</option><option>100000</option></select>
+<label for="seed">Random seed <output id="seedval"></output></label>
+<input type="range" id="seed" min="1" max="9999" value="2026">
+<button id="rerun">New sample</button><button id="repeat">Reset sample</button>
+<p>Use the same seed and draw count to reproduce a run.</p></div>
+<div class="screen"><div id="estimate" aria-live="polite"></div>
+<svg viewBox="0 0 400 264" id="trace" role="img" aria-label="Running mean profit and exact mean plotted against number of draws"></svg></div></div>
+<p id="uncertainty"></p>
+<p>The approximate 95% confidence interval measures uncertainty in the estimated mean. Individual daily profits can fall outside it.</p>
+<details><summary>How the calculation works</summary><p>Write a for the return on A. With unlimited capacity the best plan earns (a² + 100)/4 and uses T = (a + 10)/2 units. For the slider ranges here, a shortfall of s = max(T − C, 0) reduces profit by s²/2. Integrating over the uniform distribution gives the expected loss as [(T − 4)³ − max(T − 12, 0)³]/48.</p><p>The simulation uses a seeded pseudorandom sequence and the sample standard deviation divided by the square root of the draw count. The interval extends 1.96 standard errors on either side of the estimate.</p></details></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),val=id=>Number($(id).value),set=(id,s)=>$(id).textContent=s;
+const mint='#92ebd2',gold='#ffbf79',ink='#e0f4ef';
+const label=(x,y,s,anchor='middle',color=ink)=>'<text font-size="14" x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+color+'">'+s+'</text>';
+const path=(d,col,w=1)=>'<path d="'+d+'" stroke="'+col+'" stroke-width="'+w+'" fill="none"/>';
+function model(){
+ const a=val('price'),c=val('capacity'),t=(a+10)/2,u=Math.min(c,t),x=u/2+(a-10)/4,y=u-x,p=a*x+10*y-x*x-y*y;
+ set('capval',c);set('priceval',a);set('formula','Profit = '+a+'x + 10y − x² − y²');
+ set('allocation','A = '+x.toFixed(2)+'   ·   B = '+y.toFixed(2)+'   ·   Profit = '+p.toFixed(2));
+ set('explain',c<t?'An extra unit of capacity would raise profit by '+((t-c)**2/2-Math.max(t-c-1,0)**2/2).toFixed(2)+' units.':'Profit has reached its maximum. Unused capacity is '+(c-t).toFixed(1)+' units.');
+ const X=x=>89+14*x,Y=y=>245-14*y;
+ let g='<defs><clipPath id="bounds"><rect x="89" y="21" width="224" height="224"/></clipPath></defs><path fill="#226358" d="M89 245H'+X(c)+'L89 '+Y(c)+'Z"/>';
+ for(let i=0;i<=16;i+=4)g+=path('M'+X(i)+' 21V245M89 '+Y(i)+'H313','#4e8279')+label(X(i),263,i)+label(77,Y(i)+5,i,'end');
+ for(let r of [1,3,5,7,9])g+='<circle clip-path="url(#bounds)" cx="'+X(a/2)+'" cy="'+Y(5)+'" r="'+14*r+'" fill="none" stroke="'+mint+'" opacity=".65"/>';
+ $('region').innerHTML=g+path('M89 '+Y(c)+'L'+X(c)+' 245',ink,2)+'<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="6" fill="'+gold+'"/>'+label(200,288,'A')+label(6,142,'B','start');
+ sample()
+}
+function sample(){
+ const a=val('price'),n=val('runs'),t=(a+10)/2,peak=(a*a+100)/4,exact=peak-((t-4)**3-Math.max(t-12,0)**3)/48;
+ let seed=val('seed'),mean=0,v=0,points=[],next=1;
+ set('seedval',seed);
+ for(let i=1;i<=n;i++){
+ seed=seed*16807%2147483647;
+ const c=4+8*seed/2147483647,p=peak-Math.max(t-c,0)**2/2,delta=p-mean;
+ mean+=delta/i;v+=delta*(p-mean);
+ if(i>=next||i===n){points.push([i,mean]);next=Math.max(i+1,Math.ceil(i*1.025))}
+ }
+ const margin=1.96*Math.sqrt(v/(n-1)/n);
+ set('estimate','Simulated mean '+mean.toFixed(3)+'   ·   Exact '+exact.toFixed(3));
+ set('uncertainty','Approximate 95% interval for mean profit: '+(mean-margin).toFixed(3)+' to '+(mean+margin).toFixed(3)+'. This run '+(Math.abs(mean-exact)<=margin?'includes':'misses')+' the exact mean.');
+ const ys=points.map(p=>p[1]),lo=Math.floor(Math.min(exact,...ys)),hi=Math.ceil(Math.max(exact,...ys)),X=i=>48+322*Math.log(i)/Math.log(n),Y=y=>205-165*(y-lo)/(hi-lo);
+ let g=label(48,20,'Mean profit','start');
+ for(let j=0;j<=4;j++){let y=lo+j*(hi-lo)/4;g+=label(42,Y(y)+4,y.toFixed(1),'end')+path('M48 '+Y(y)+'H370','#47746e')}
+ for(let i=1;i<=n;i*=10)g+=label(X(i),225,i>=1000?i/1000+'k':i);
+ $('trace').innerHTML=g+path('M48 '+Y(exact)+'H370',gold,2)+path('M'+points.map(([i,y])=>X(i)+','+Y(y)).join('L'),mint,2)+label(210,253,'Draws (log scale)')+label(368,20,'Exact mean','end',gold)
+}
+$('price').oninput=model;$('capacity').oninput=model;$('seed').oninput=sample;$('runs').onchange=sample;
+$('restore').onclick=()=>{$('price').value=12;$('capacity').value=8;model()};
+$('rerun').onclick=()=>{$('seed').value=val('seed')%9999+1;sample()};
+$('repeat').onclick=()=>{$('seed').value=2026;$('runs').value=1000;sample()};model()
+})();
+</script>
 </section>
 <script>
 (()=>{
