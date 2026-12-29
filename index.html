@@ -59,6 +59,12 @@ html[data-mode=dark]{color-scheme:dark;background:#0d201f}
 }
 @media(max-width:950px){header{display:grid;grid-template-columns:1fr auto;gap:12px}nav{grid-row:2;grid-column:1/-1;justify-content:flex-start}#theme{grid-row:1;grid-column:2}}
 .experiment{border-top:1px solid #779b8b;margin-top:34px;padding-top:36px}.experiment svg{display:block;width:100%;max-width:520px;margin:auto}.experiment .screen{font-size:16px;text-align:center;font-weight:600}.experiment select{width:100%;padding:9px;margin:6px 0 18px;font:inherit;background:transparent;color:inherit;border:1px solid #679789;border-radius:6px}#lab .experiment button{background:#106355;color:white;border:0;border-radius:5px;cursor:pointer}.experiment summary{cursor:pointer;font-weight:bold}.labs{justify-content:flex-start;margin-bottom:28px;font-weight:bold;font-size:15px}.experiment svg text{font-weight:400}#lab .experiment .screen{padding:14px 6px} @media(max-width:500px){.experiment svg text{font-size:16px}}
+
+#privacy:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:18px;margin-top:16px;border:1px solid #71988f;border-radius:10px}
+#privacy div:first-child{flex:1 1 420px}#privacy p{font-size:14px;margin:3px 0;max-width:86ch}
+#privacy button,#preferences{font:600 14px Arial;color:inherit;border:1px solid #679589;background:transparent;cursor:pointer;border-radius:7px;padding:11px;margin:3px}
+#privacy button:hover,#preferences:hover{background:#12594d;color:white}
+@media print{#privacy,#preferences{display:none!important}}
 </style><script>
 function setMode(mode){
  document.documentElement.dataset.mode=mode;
@@ -82,7 +88,10 @@ document.getElementById('theme').onclick=()=>{
  try{localStorage.setItem('sly-mode',mode)}catch{}
 };
 </script>
-<main>
+<main><aside hidden id="privacy" aria-label="Analytics choice" tabindex="-1">
+<div><b>Allow optional analytics?</b><p>With your permission, Google Analytics uses cookies to measure visits, approximate location, link clicks, CV downloads and simulation use. All features work without analytics. Change your choice in the footer. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">How Google uses data ↗</a></p></div>
+<div class="choices"><button id="decline">Decline</button><button id="allow">Allow analytics</button></div></aside>
+
 <section id="intro"><div><small>Applied mathematics · Sunyani, Ghana</small>
 <h1>Sylvester<br> Ofori Opoku</h1>
 <p>I study how time delays shape the spread of disease. I also build numerical examples that students can run, change and check against exact solutions.</p>
@@ -242,4 +251,61 @@ new ResizeObserver(draw).observe(canvas);update()
 <li><b>BSc Mathematics</b><span>University of Energy and Natural Resources · 2024</span></li></ul></div></section>
 <section id="connect" class="contact"><h2>Research & collaboration</h2><p>I welcome collaborations on mathematical models, numerical methods and teaching resources. For a question about my code, open a public issue and include the project name and the result you are trying to reproduce.</p>
 <a href="https://github.com/sylvesteropoku333/Mathematical-Modelling-and-Scientific-Computing/issues/new">Ask a project question on GitHub ↗</a></section>
-</main><footer><b>Sylvester Ofori Opoku</b><a href="https://orcid.org/0009-0006-5104-2595">ORCID ↗</a><a href="https://github.com/sylvesteropoku333">GitHub ↗</a><a href="https://www.researchgate.net/profile/Sylvester-Ofori-Opoku?ev=prf_overview">ResearchGate ↗</a><a href="#top">Back to top ↑</a></footer></html>
+</main><footer><b>Sylvester Ofori Opoku</b><a href="https://orcid.org/0009-0006-5104-2595">ORCID ↗</a><a href="https://github.com/sylvesteropoku333">GitHub ↗</a><a href="https://www.researchgate.net/profile/Sylvester-Ofori-Opoku?ev=prf_overview">ResearchGate ↗</a><a href="#top">Back to top ↑</a><button id="preferences">Analytics settings</button></footer><script>
+(()=>{
+const id='G-X2P1HXQGJS',key='mr-sly-analytics-v1',by=x=>document.getElementById(x),box=by('privacy');
+let active=false;
+function read(){try{return localStorage.getItem(key)}catch{return null}}
+function tag(){window.dataLayer.push(arguments)}
+function enable(){
+ if(active)return;
+ active=true;
+ window['ga-disable-'+id]=false;
+ window.dataLayer=window.dataLayer||[];
+ window.gtag=tag;
+ tag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+ tag('js',new Date());
+ tag('config',id,{allow_google_signals:false,allow_ad_personalization_signals:false,cookie_domain:'none',cookie_path:'/sylvesteropoku.github.io/',page_location:location.origin+location.pathname});
+ const script=document.createElement('script');
+ script.async=true;
+ script.src='https://www.googletagmanager.com/gtag/js?id='+id;
+ document.head.appendChild(script);
+}
+function decide(yes){
+ box.hidden=true;
+ if(yes){enable();return}
+ if(!active)return;
+ active=false;window['ga-disable-'+id]=true;
+ tag('consent','update',{analytics_storage:'denied'});
+ for(const cookie of ['_ga','_ga_X2P1HXQGJS']){
+ document.cookie=cookie+'=;Max-Age=0;Path=/sylvesteropoku.github.io/';
+ }
+ location.reload();
+}
+function save(yes){
+ try{localStorage.setItem(key,yes?'yes':'no')}catch{}
+ decide(yes)
+}
+by('allow').onclick=()=>save(true);
+by('decline').onclick=()=>save(false);
+by('preferences').onclick=()=>{box.hidden=false;box.scrollIntoView();box.focus()};
+window.addEventListener('storage',e=>{if((e.key===key||e.key===null)&&read()!=='yes')decide(false)});
+const names={lab:'oscillator',planning:'optimisation',sampling:'monte_carlo'};
+const seen=new Set();
+function record(e){
+ if(!active)return;
+ const target=e.target;
+ if(target.closest('a.cv')){tag('event','cv_click');return}
+ if(!target.matches('button,input,select'))return;
+ const part=target.closest('#planning,#sampling,#lab');
+ if(!part||seen.has(part.id))return;
+ seen.add(part.id);
+ tag('event','use_'+names[part.id]);
+}
+document.addEventListener('click',record);
+document.addEventListener('change',record);
+const saved=read();
+if(saved==='yes')enable();else if(saved!=='no')box.hidden=false;
+})();
+</script>
+</html>
